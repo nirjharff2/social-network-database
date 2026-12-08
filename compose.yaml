@@ -1,0 +1,21 @@
+services:
+  db:
+    build:
+      context: ./sql
+      dockerfile_inline: |
+        FROM postgres:16
+        COPY --chmod=0644 01_schema.sql 02_seed.sql /docker-entrypoint-initdb.d/
+    environment:
+      POSTGRES_DB: social_network
+      POSTGRES_USER: social
+      POSTGRES_PASSWORD: local-demo-password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "social", "-d", "social_network"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
